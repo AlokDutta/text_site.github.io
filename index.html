@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-MPACT - Clone</title>
+    <style>
+        /* General Styles & Resets */
+        :root {
+            --bg: #071224;
+            --card: #0e1724;
+            --accent: #ff6b4a;
+            --accent-2: #ff8a66;
+            --text-color: #e6f2fb;
+            --muted-text: #9fb0c2;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: 80px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        h1, h2, h3 {
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        h2 {
+            font-size: 2.5rem;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 6rem;
+            line-height: 1.1;
+        }
+
+        .discover-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.3s ease;
+        }
+
+        .discover-link:hover {
+            transform: translateX(5px);
+        }
+
+        /* Animations on Scroll */
+        .reveal {
+            position: relative;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: 1s all ease;
+        }
+
+        .reveal.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+
+        /* Header */
+        #main-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 0;
+            z-index: 1000;
+            transition: all 0.4s ease-in-out;
+        }
+
+        #main-header.scrolled {
+            background-color: rgba(7, 18, 36, 0.8);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        #main-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* --- LOGO IMAGE STYLE --- */
+        #main-header .logo-link {
+            display: inline-block;
+            line-height: 1;
+            text-decoration: none;
+        }
+        .logo-image {
+            height: 40px; /* Set the height of your logo */
+            width: auto;
+            display: block;
+        }
+        /* --- END LOGO STYLE --- */
+
+        #main-header nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: var(--muted-text);
+            font-weight: 500;
+            position: relative;
+            padding-bottom: 5px;
+        }
+        
+        #main-header nav a:hover {
+            color: var(--text-color);
+        }
+
+        #main-header nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        #main-header nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        #hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            position: relative;
+            padding-top: 80px;
+            border-bottom: none;
+        }
+        
+        .hero-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+        
+        .hero-text {
+            flex-basis: 50%;
+        }
+
+        .hero-text h1 {
+            color: var(--text-color);
+        }
+
+        .hero-animation {
+            flex-basis: 40%;
+            height: 400px;
+            background: url('https://picsum.photos/seed/hero/600/400') center/cover no-repeat;
+            border-radius: 10px;
+        }
+
+        .hero-slider {
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 250px;
+            text-align: right;
+        }
+        
+        .slide {
+            display: none;
+        }
+
+        .slide.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide h3 { font-size: 1.5rem; color: var(--text-color); }
+        .slide p { color: var(--muted-text); }
+        .slide .view-work-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .slide .view-work-btn:hover { background-color: var(--accent); color: var(--bg); }
+
+        .slider-nav {
+            margin-top: 20px;
+        }
+        .slider-nav button {
+            background: none;
+            border: 1px solid var(--muted-text);
+            color: var(--muted-text);
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+        }
+        .slider-nav button:hover { background-color: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Clients Section */
+        #clients {
+            background: var(--card);
+            padding: 40px 0;
+        }
+
+        #clients h2 {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            text-align: left;
+            color: var(--text-color);
+        }
+
+        .logos-container {
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+            height: 60px;
+        }
+
+        .logos-slide {
+            display: flex;
+            align-items: center;
+            width: calc(200px * 16);
+            animation: scroll 30s linear infinite;
+        }
+
+        .logos-slide img {
+            width: 150px;
+            height: auto;
+            margin: 0 25px;
+            filter: grayscale(100%) brightness(1.5);
+            opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+
+        .logos-slide img:hover {
+            filter: none;
+            opacity: 1;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(-200px * 8)); }
+        }
+        
+        /* Elevate Brand Section */
+        #elevate {
+            background-color: var(--bg);
+            color: var(--text-color);
+        }
+        #elevate .container { display: flex; align-items: center; gap: 50px; }
+        #elevate .text-content { flex: 1; }
+        #elevate .image-content { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        #elevate .image-content img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 5px; }
+        #elevate h2 { text-align: left; }
+        #elevate .highlight { color: var(--accent); }
+        #elevate a { color: var(--accent); }
+
+        /* Solutions Section */
+        #solutions { background: var(--card); }
+        .solutions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+        .solution-card {
+            background: var(--bg);
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+        }
+        .solution-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--accent);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+        .solution-card .icon { font-size: 2.5rem; margin-bottom: 15px; color: var(--accent); }
+        .solution-card h3 { font-size: 1.4rem; color: var(--text-color); }
+        .solution-card p { color: var(--muted-text); }
+        
+        /* Experience Section */
+        #experience { background-color: var(--bg); }
+        #experience .container { display: flex; align-items: center; gap: 50px; }
+        #experience .text-content { flex: 1; z-index: 2; }
+        #experience .image-collage { 
+            flex: 1.2; 
+            position: relative; 
+            height: 500px;
+        }
+        #experience .image-collage img {
+            position: absolute;
+            width: 200px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.5s ease-out;
+            opacity: 0;
+            object-fit: cover;
+        }
+        
+        #experience.active .image-collage img:nth-child(1) { top: 0; left: 10%; height: 300px; opacity: 1; transform: rotate(-5deg); transition-delay: 0.1s; }
+        #experience.active .image-collage img:nth-child(2) { top: 20%; left: 50%; height: 200px; opacity: 1; transform: rotate(3deg); transition-delay: 0.2s; }
+        #experience.active .image-collage img:nth-child(3) { top: 50%; left: 0; height: 200px; opacity: 1; transform: rotate(5deg); transition-delay: 0.3s; }
+        #experience.active .image-collage img:nth-child(4) { bottom: 0; left: 30%; height: 180px; opacity: 1; transform: rotate(-2deg); transition-delay: 0.4s; }
+        #experience.active .image-collage img:nth-child(5) { bottom: 10%; right: 0; height: 250px; opacity: 1; transform: rotate(8deg); transition-delay: 0.5s; }
+
+        /* CTA Section */
+        #cta {
+            background-color: var(--card);
+            color: var(--text-color);
+            text-align: center;
+        }
+        #cta .buttons { margin-top: 30px; }
+        #cta .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            margin: 0 10px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        #cta .btn-primary { 
+            background-color: var(--accent); 
+            color: var(--bg); 
+            border-color: var(--accent);
+        }
+        #cta .btn-primary:hover { 
+            background-color: var(--accent-2); 
+            border-color: var(--accent-2);
+        }
+        #cta .btn-secondary { 
+            border: 2px solid var(--accent); 
+            color: var(--accent); 
+        }
+        #cta .btn-secondary:hover { 
+            background-color: var(--accent); 
+            color: var(--bg); 
+        }
+        
+        /* Footer */
+        #main-footer {
+            background-color: var(--bg);
+            color: var(--muted-text);
+            padding: 60px 0;
+            border-top: 1px solid var(--border-color);
+        }
+        #main-footer .container {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 40px;
+        }
+        #main-footer .footer-col h4 {
+            color: var(--text-color);
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        #main-footer a { color: var(--muted-text); text-decoration: none; }
+        #main-footer a:hover { color: var(--text-color); }
+        #main-footer ul { list-style: none; }
+        #main-footer ul li { margin-bottom: 10px; }
+        
+        /* --- FOOTER LOGO STYLE --- */
+        #main-footer .logo-link {
+            display: inline-block;
+            line-height: 1;
+            margin-bottom: 15px;
+        }
+        .footer-logo-image {
+            height: 50px; /* Larger logo in footer */
+        }
+        /* --- END FOOTER LOGO STYLE --- */
+        
+        #main-footer input[type="email"] {
+            width: 100%;
+            padding: 10px;
+            background: var(--card);
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            color: var(--text-color);
+            margin-bottom: 10px;
+        }
+        #main-footer input[type="email"]::placeholder { color: var(--muted-text); }
+        #main-footer button {
+            width: 100%;
+            padding: 10px;
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 3px;
+        }
+        .footer-bottom {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        /* Back to Top Button */
+        .back-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--accent);
+            color: var(--bg);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            text-decoration: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            background-color: var(--accent-2);
+            transform: scale(1.1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header id="main-header">
+        <div class="container">
+            <a href="#hero" class="logo-link">
+                <img src="logo.jpg" alt="E-MPACT Logo" class="logo-image">
+            </a>
+            <nav>
+                <a href="#hero">Home</a>
+                <a href="#elevate">About Us</a>
+                <a href="#solutions">What We Do</a>
+                <a href="#experience">Our Work</a>
+                <a href="#">Blog</a>
+                <a href="#">Careers</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="hero">
+            <div class="container hero-content">
+                <div class="hero-text">
+                    <h1>GET<br>MARKETED</h1>
+                </div>
+                <div class="hero-animation">
+                    </div>
+                <div class="hero-slider">
+                    <div class="slide active">
+                        <h3>The Lotus County | TLC</h3>
+                        <p>True Luxury Is Being Able To Own Your Time</p>
+                        <a href="#" class="view-work-btn">VIEW WORK</a>
+                    </div>
+                    <div class="slide">
+                        <h3>The Swinton House</h3>
+                        <p>An Exclusive Bar & Kitchen For A Lavish Experience</p>
+                        <a href="#" class="view-work-btn">VIEW WORK</a>
+                    </div>
+                     <div class="slide">
+                        <h3>Urban Living</h3>
+                        <p>Passion For Design Met With Grace Of Decor</p>
+                        <a href="#" class="view-work-btn">VIEW WORK</a>
+                    </div>
+                    <div class="slider-nav">
+                        <button id="prev-slide">&lt;</button>
+                        <button id="next-slide">&gt;</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="clients">
+            <div class="container reveal">
+                <h2>Our Clients</h2>
+                <div class="logos-container">
+                    <div class="logos-slide">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=FIITJEE" alt="Client 1">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=K.P.Automotives" alt="Client 2">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=EKANG" alt="Client 3">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=NIAMH" alt="Client 4">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=TLC" alt="Client 5">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=URBAN+LIVING" alt="Client 6">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=The+Night+Jar" alt="Client 7">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=WRENCH" alt="Client 8">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=FIITJEE" alt="Client 1">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=K.P.Automotives" alt="Client 2">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=EKANG" alt="Client 3">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=NIAMH" alt="Client 4">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=TLC" alt="Client 5">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=URBAN+LIVING" alt="Client 6">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=The+Night+Jar" alt="Client 7">
+                        <img src="https://placehold.co/150x60/0e1724/9fb0c2?text=WRENCH" alt="Client 8">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="elevate" class="reveal">
+            <div class="container">
+                <div class="text-content">
+                    <h2>Elevate Your Brand with <span class="highlight">E-MPACT</span></h2>
+                    <p>E-MPACT is here to stay, and as a comprehensive marketing company, we help brands connect creatively and efficiently with their audience. We prioritize your brand's integrity, aligning with your values and vision to achieve marketing excellence.</p>
+                    <a href="#" class="discover-link">Discover More →</a>
+                </div>
+                <div class="image-content">
+                    <img src="https://picsum.photos/seed/team1/400/600" alt="Team">
+                    <img src="https://picsum.photos/seed/team2/400/300" alt="Meeting">
+                    <img src="https://picsum.photos/seed/team3/400/300" alt="Working">
+                </div>
+            </div>
+        </section>
+
+        <section id="solutions" class="reveal">
+            <div class="container">
+                <h2>Our Digital Marketing Solutions</h2>
+                <p style="text-align: center; max-width: 600px; margin: 0 auto 50px; color: var(--muted-text);">Unlocking Success: Our 6 Key Services for Transforming Brands in the Digital Landscape.</p>
+                <div class="solutions-grid">
+                    <div class="solution-card reveal">
+                        <div class="icon">📈</div>
+                        <h3>Strategic Planning</h3>
+                        <p>Creating a comprehensive marketing strategy tailored for growth and brand elevation.</p>
+                        <a href="#" class="discover-link">Discover More →</a>
+                    </div>
+                    <div class="solution-card reveal">
+                        <div class="icon">📱</div>
+                        <h3>Social Media Management</h3>
+                        <p>Creating, curating, and managing published content across social platforms.</p>
+                        <a href="#" class="discover-link">Discover More →</a>
+                    </div>
+                    <div class="solution-card reveal">
+                         <div class="icon">📊</div>
+                        <h3>Market Research & Analysis</h3>
+                        <p>Identifying opportunities, risks, and trends in your target market.</p>
+                        <a href="#" class="discover-link">Discover More →</a>
+                    </div>
+                    <div class="solution-card reveal">
+                        <div class="icon">🎯</div>
+                        <h3>Performance Marketing</h3>
+                        <p>Pay-per-click, display ads, and Google AdWords management.</p>
+                        <a href="#" class="discover-link">Discover More →</a>
+                    </div>
+                    <div class="solution-card reveal">
+                        <div class="icon">💡</div>
+                        <h3>Brand Positioning</h3>
+                        <p>Defining a brand's unique value proposition and messaging strategy.</p>
+                        <a href="#" class="discover-link">Discover More →</a>
+                    </div>
+                    <div class="solution-card reveal">
+                        <div class="icon">🎨</div>
+                        <h3>Branding Services</h3>
+                        <p>Logo design, corporate identity, and brand guidelines.</p>
+                        <a href="#" class="discover-link">Discover More →</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="experience" class="reveal">
+            <div class="container">
+                <div class="text-content">
+                    <h2>Our Experience</h2>
+                    <p>Committing ourselves with utmost dedication to provide custom tailored marketing strategies.</p>
+                </div>
+                <div class="image-collage">
+                    <img src="https://picsum.photos/seed/proj1/300/450" alt="Project 1">
+                    <img src="https://picsum.photos/seed/proj2/400/250" alt="Project 2">
+                    <img src="https://picsum.photos/seed/proj3/350/250" alt="Project 3">
+                    <img src="https://picsum.photos/seed/proj4/300/200" alt="Project 4">
+                    <img src="https://picsum.photos/seed/proj5/250/350" alt="Project 5">
+                </div>
+            </div>
+        </section>
+        
+        <section id="cta" class="reveal">
+            <div class="container">
+                <h2>READY TO WORK TOGETHER?</h2>
+                <div class="buttons">
+                    <a href="#" class="btn btn-primary">DISCOVER MORE</a>
+                    <a href="#" class="btn btn-secondary">CALL US NOW</a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer id="main-footer">
+        <div class="container">
+            <div class="footer-col">
+                <a href="#hero" class="logo-link">
+                    <img src="logo.jpg" alt="E-MPACT Logo" class="logo-image footer-logo-image">
+                </a>
+                <p>Unlock creative digital marketing for enduring brand success with E-MPACT.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#hero">Home</a></li>
+                    <li><a href="#experience">Our Work</a></li>
+                    <li><a href="#">FAQ's</a></li>
+                    <li><a href="#">Blogs</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <p>
+                    369, Indus. Area, Sudarshanpura, Bais Godam, Jaipur, Rajasthan 302006
+                </p>
+                <p>
+                    <a href="mailto:info@e-mpact.in">info@e-mpact.in</a>
+                    <a href="tel:+919119199399">+91 9119199399</a>
+                </G>
+            </div>
+            <div class="footer-col">
+                <h4>Get E-MPACT On Instagram</h4>
+                <form>
+                    <input type="email" placeholder="Enter email address..">
+                    <button type="submit">Subscribe</button>
+                </form>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>&copy; 2025 E-MPACT. All Rights Reserved.</p>
+            <div>
+                <a href="#">Privacy Policy</a>
+                <a href="#" style="margin: 0 10px;">Refund Policy</a>
+                <a href="#">Terms & Conditions</a>
+            </div>
+        </div>
+    </footer>
+
+    <a href="#hero" class="back-to-top" id="backToTopButton" title="Go to top">&uarr;</a>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Header scroll effect
+            const header = document.getElementById('main-header');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+
+            // Hero Slider functionality
+            const slides = document.querySelectorAll('.hero-slider .slide');
+            const nextBtn = document.getElementById('next-slide');
+            const prevBtn = document.getElementById('prev-slide');
+            let currentSlide = 0;
+
+            function showSlide(index) {
+                slides.forEach((slide, i) => {
+                    slide.classList.remove('active');
+                    if (i === index) {
+                        slide.classList.add('active');
+                    }
+                });
+            }
+
+            nextBtn.addEventListener('click', () => {
+                currentSlide = (currentSlide + 1) % slides.length;
+                showSlide(currentSlide);
+            });
+
+            prevBtn.addEventListener('click', () => {
+                currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+                showSlide(currentSlide);
+            });
+
+            // Auto-play slider
+            setInterval(() => {
+                nextBtn.click();
+            }, 5000);
+            
+            // Reveal on scroll functionality
+            function reveal() {
+                const reveals = document.querySelectorAll('.reveal');
+                for (let i = 0; i < reveals.length; i++) {
+                    const windowHeight = window.innerHeight;
+                    const elementTop = reveals[i].getBoundingClientRect().top;
+                    const elementVisible = 150;
+
+                    if (elementTop < windowHeight - elementVisible) {
+                        reveals[i].classList.add('active');
+                    }
+                }
+            }
+
+            window.addEventListener('scroll', reveal);
+            reveal(); // Initial check
+
+            
+            // Back to Top Button Visibility
+            const backToTopBtn = document.getElementById('backToTopButton');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) { // Show after 300px of scroll
+                    backToTopBtn.classList.add('visible');
+                } else {
+                    backToTopBtn.classList.remove('visible');
+                }
+            });
+
+            // Smooth Scrolling for all anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    if (this.getAttribute('href') === '#') {
+                        e.preventDefault();
+                        return;
+                    }
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+
+                    if (targetElement) {
+                        e.preventDefault();
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
